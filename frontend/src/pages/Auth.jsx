@@ -7,7 +7,7 @@ export default function Auth({ mode }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const { login, register } = useAuth();
+  const { login, register, authError } = useAuth();
   const navigate = useNavigate();
 
   const submit = async (event) => {
@@ -19,7 +19,9 @@ export default function Auth({ mode }) {
       else await login(form.email, form.password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to connect to the server');
+      setError(err.response?.data?.message || (err.response
+        ? `Request failed (${err.response.status}).`
+        : 'Unable to reach InternTrack API. Check server availability or the API URL.'));
     } finally {
       setBusy(false);
     }
@@ -31,7 +33,7 @@ export default function Auth({ mode }) {
         <div className="brand auth-brand"><div className="brand-mark">IT</div><span>InternTrack</span></div>
         <h1>{registerMode ? 'Create your account' : 'Welcome back'}</h1>
         <p>{registerMode ? 'Start organizing your internship journey.' : 'Sign in to manage your applications.'}</p>
-        {error && <div className="error-banner">{error}</div>}
+        {(error || authError) && <div className="error-banner">{error || authError}</div>}
         {registerMode && <label>Full name<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>}
         <label>Email<input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label>Password<input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>

@@ -111,11 +111,13 @@ The included Jest/Supertest suite verifies health, unknown-route handling and pr
 
 - Frontend: Vercel build command `npm run build`, output `dist`
 - Backend: Render with start command `npm start`
-- Set `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` and frontend `CLIENT_URL`
-- Set `VITE_API_URL` to the deployed backend `/api` URL
-- Restrict CORS to the deployed frontend origin
+- In Render, set `MONGODB_URI` to the Atlas connection URI, `JWT_SECRET` to a long random secret, `JWT_EXPIRES_IN` to `7d`, and `CLIENT_URL` to `https://interntrack-mern-git-main-sinch10.vercel.app`. Add `PORT` only if required by the hosting service.
+- In Vercel, set `VITE_API_URL` to `https://interntrack-mern-q68h.onrender.com/api` for Production and Preview, then redeploy. The frontend normalizes a backend origin with or without one or more trailing `/api` path segments.
+- Keep `MONGODB_URI` and `JWT_SECRET` only in Render environment variables. `VITE_*` variables are public and must never contain secrets.
+- CORS allows the named Vercel frontend and local development origins; `CLIENT_URL` can add exact comma-separated origins without using a wildcard.
+- Check `https://interntrack-mern-q68h.onrender.com/` or `/api/health` for the public health response. The API routes themselves are under `/api`.
 
-No live deployment was performed in this workspace.
+Deployment verification performed for this change: the deployed Render `/api/health` endpoint returned HTTP 200. Vercel environment configuration, Atlas credentials/connectivity, authenticated workflows, and a production browser session cannot be verified from this workspace; configure the environment variables above and test those against the deployed services.
 
 ## Code0 documentation
 
